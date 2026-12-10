@@ -13,8 +13,8 @@
 
   // Цвет плашки вердикта: правда / миф / спорно / преувеличение
   const VERDICT = {
-    "true": ["True", "Шындық"], myth: ["Myth", "Legend", "Аңыз"],
-    disputed: ["Disputed", "Даулы"], exag: ["Exaggeration", "Әсірелеу"],
+    "true": ["True", "Шындық", "Правда"], myth: ["Myth", "Legend", "Аңыз", "Миф", "Легенда"],
+    disputed: ["Disputed", "Даулы", "Спорно"], exag: ["Exaggeration", "Әсірелеу", "Преувеличение"],
   };
   const verdictClass = (v) => Object.keys(VERDICT).find((k) => VERDICT[k].includes(v)) || "disputed";
 

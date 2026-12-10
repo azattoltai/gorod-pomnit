@@ -165,6 +165,7 @@
   app.setLang = (l) => {
     if (!LANGS.includes(l)) return;
     app.lang = l; set("gp-lang", l);
+    try { const u = new URL(location.href); if (u.searchParams.has("lang")) { u.searchParams.set("lang", l); history.replaceState(null, "", u); } } catch (e) {}
     document.documentElement.lang = l;
     app.listeners.forEach((fn) => fn(l));
   };
