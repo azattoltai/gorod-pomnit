@@ -16,6 +16,9 @@
     back.title = u.all; back.setAttribute("aria-label", u.all);
     document.getElementById("note").textContent = u.note;
     document.getElementById("dl").textContent = u.pdf;
+    const map = document.getElementById("map");
+    map.href = GP.mapUrl(b);
+    map.innerHTML = GP.PIN + " " + esc(u.map);
     imgs.forEach((img) => (img.alt = `${t.t} — ${u.page(img.dataset.p, imgs.length)}`));
     const prev = B[i - 1], next = B[i + 1];
     document.getElementById("nav").innerHTML =

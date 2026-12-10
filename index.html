@@ -56,7 +56,10 @@
   dl div{margin:2px 0}
   dt{display:inline;font-weight:700}
   dd{display:inline;margin:0;font-family:Lora,serif}
-  .desc{font-family:Lora,serif;font-size:15px;margin:6px 0 14px;flex:1}
+  .map{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;margin:2px 0 4px;padding:5px 11px;border-radius:20px;
+    font-size:13px;font-weight:600;text-decoration:none;color:#fff;background:#1aa34a}
+  .map:hover{background:#138a3c}
+  .desc{font-family:Lora,serif;font-size:15px;margin:8px 0 14px;flex:1}
   .qrrow{display:flex;gap:14px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
   .qr{width:96px;height:96px;flex:none;background:#fff;padding:5px;border-radius:4px;display:block}
   .qr svg{width:100%;height:100%;display:block}
@@ -64,6 +67,23 @@
   .scan b{display:block;color:var(--c);font-size:14px;filter:brightness(var(--accent-boost))}
   .scan a{color:inherit}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
+
+  /* Телефон: компактнее шапка и отступы, карточки в одну колонку */
+  @media (max-width:640px){
+    header{padding:60px 14px 30px}
+    .controls-top{top:12px;right:12px}
+    .frame{padding:24px 14px;outline-offset:4px}
+    .kicker{font-size:10px;letter-spacing:.25em}
+    header p{font-size:14px}
+    main{padding:22px 12px 40px}
+    .grid{gap:20px}
+    h2{min-height:0;font-size:22px}
+    .qr{width:104px;height:104px}
+  }
+  /* Большие экраны: шире сетка, 4 колонки */
+  @media (min-width:1500px){
+    main{max-width:1480px}
+  }
 
   @media print{
     .controls-top{display:none}
@@ -118,6 +138,7 @@ function render(lang) {
         <h2>${esc(t.t)}</h2>
         <div class="photo"><img src="img/${b.f}.jpg" alt="${esc(t.t)}" loading="lazy"><span class="year">${b.y}</span><span class="tag">${esc(t.type)}</span></div>
         <dl><div><dt>${esc(u.architect)}:</dt> <dd>${esc(t.a)}</dd></div><div><dt>${esc(u.address)}:</dt> <dd>${esc(t.addr)}</dd></div></dl>
+        <a class="map" href="${GP.mapUrl(b)}" target="_blank" rel="noopener">${GP.PIN}${esc(u.map)}</a>
         <p class="desc">${esc(t.d)}</p>
         <div class="qrrow">
           <a class="qr" href="${href}" aria-label="${esc(t.t)}">${QR[i]}</a>
