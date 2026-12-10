@@ -1,0 +1,10 @@
+/* Переключатели языка и темы — общие для всех страниц */
+.controls{display:flex;align-items:center;gap:8px}
+.controls .seg{display:flex;background:rgba(0,0,0,.25);border-radius:20px;padding:3px}
+.controls .seg button,.controls .theme-btn{font:600 12px/1 Inter,system-ui,sans-serif;color:#fff;background:none;border:0;cursor:pointer}
+.controls .seg button{padding:6px 9px;border-radius:16px;opacity:.75;letter-spacing:.05em}
+.controls .seg button:hover{opacity:1}
+.controls .seg button[aria-pressed="true"]{background:rgba(255,255,255,.9);color:#2b2420;opacity:1}
+.controls .theme-btn{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center}
+.controls .theme-btn:hover{background:rgba(0,0,0,.4)}
+.controls button:focus-visible{outline:2px solid #fff;outline-offset:2px}

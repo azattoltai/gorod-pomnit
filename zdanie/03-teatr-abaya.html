@@ -3,44 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Театр оперы и балета им. Абая</title>
-<meta name="description" content="Город помнит — полная история здания: Театр оперы и балета им. Абая">
+<title>Город помнит</title>
+<script>try{var t=localStorage.getItem("gp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<style>
-  :root{--c:#9c2a3a;--bg:#1c1816;--ink:#f1e8d8}
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
-  .bar{position:sticky;top:0;z-index:2;background:var(--c);display:flex;align-items:center;gap:12px;padding:10px 16px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-  .bar a{color:#fff;text-decoration:none;font-size:14px;white-space:nowrap}
-  .bar h1{flex:1;margin:0;font-family:Lora,serif;font-size:17px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dl{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;font-weight:600}
-  main{max-width:560px;margin:0 auto;padding:16px 0 8px}
-  main img{display:block;width:100%;height:auto;margin:0 0 12px;background:#2a2420}
-  nav{max-width:560px;margin:0 auto;padding:8px 16px 40px;display:flex;justify-content:space-between;gap:16px;font-size:14px}
-  nav a{color:var(--ink);opacity:.85}
-  @media (min-width:600px){main img{border-radius:10px}}
-</style>
+<link rel="stylesheet" href="../assets/controls.css">
+<link rel="stylesheet" href="../assets/zdanie.css">
+<script src="../assets/app.js"></script>
 </head>
-<body>
+<body data-i="2">
   <header class="bar">
-    <a href="../index.html" aria-label="Все здания">← Все</a>
-    <h1>Театр оперы и балета им. Абая</h1>
-    <a class="dl" href="../pdf/03-teatr-abaya.pdf" download>PDF</a>
+    <a class="back" href="../index.html" id="back">←</a>
+    <h1 id="title"></h1>
+    <div class="controls" id="controls"></div>
   </header>
+  <p class="note" id="note"></p>
   <main>
-    <img src="../pages/03-teatr-abaya/01.jpg" alt="Театр оперы и балета им. Абая — страница 1 из 11" width="1080" height="1920">
-    <img src="../pages/03-teatr-abaya/02.jpg" alt="Театр оперы и балета им. Абая — страница 2 из 11" width="1080" height="1920">
-    <img src="../pages/03-teatr-abaya/03.jpg" alt="Театр оперы и балета им. Абая — страница 3 из 11" width="1080" height="1920" loading="lazy">
-    <img src="../pages/03-teatr-abaya/04.jpg" alt="Театр оперы и балета им. Абая — страница 4 из 11" width="1080" height="1920" loading="lazy">
-    <img src="../pages/03-teatr-abaya/05.jpg" alt="Театр оперы и балета им. Абая — страница 5 из 11" width="1080" height="1920" loading="lazy">
-    <img src="../pages/03-teatr-abaya/06.jpg" alt="Театр оперы и балета им. Абая — страница 6 из 11" width="1080" height="1920" loading="lazy">
-    <img src="../pages/03-teatr-abaya/07.jpg" alt="Театр оперы и балета им. Абая — страница 7 из 11" width="1080" height="1920" loading="lazy">
-    <img src="../pages/03-teatr-abaya/08.jpg" alt="Театр оперы и балета им. Абая — страница 8 из 11" width="1080" height="1920" loading="lazy">
-    <img src="../pages/03-teatr-abaya/09.jpg" alt="Театр оперы и балета им. Абая — страница 9 из 11" width="1080" height="1920" loading="lazy">
-    <img src="../pages/03-teatr-abaya/10.jpg" alt="Театр оперы и балета им. Абая — страница 10 из 11" width="1080" height="1920" loading="lazy">
-    <img src="../pages/03-teatr-abaya/11.jpg" alt="Театр оперы и балета им. Абая — страница 11 из 11" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/01.jpg" data-p="1" alt="" width="1080" height="1920">
+    <img src="../pages/03-teatr-abaya/02.jpg" data-p="2" alt="" width="1080" height="1920">
+    <img src="../pages/03-teatr-abaya/03.jpg" data-p="3" alt="" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/04.jpg" data-p="4" alt="" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/05.jpg" data-p="5" alt="" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/06.jpg" data-p="6" alt="" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/07.jpg" data-p="7" alt="" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/08.jpg" data-p="8" alt="" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/09.jpg" data-p="9" alt="" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/10.jpg" data-p="10" alt="" width="1080" height="1920" loading="lazy">
+    <img src="../pages/03-teatr-abaya/11.jpg" data-p="11" alt="" width="1080" height="1920" loading="lazy">
   </main>
-  <nav><a href="02-dom-oficerskogo-sobraniya.html">← Дом офицерского собрания</a><a href="04-gostinica-kazakhstan.html">Гостиница «Казахстан» →</a></nav>
+  <p class="dl-wrap"><a class="dl" id="dl" href="../pdf/03-teatr-abaya.pdf" download></a></p>
+  <nav id="nav"></nav>
+  <script src="../assets/zdanie.js"></script>
 </body>
 </html>
