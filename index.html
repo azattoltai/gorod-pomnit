@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Город помнит</title>
+<meta name="description" content="Картотека зданий Алматы: короткие карточки с QR-кодами на полные истории в PDF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#efe7d8; --paper:#f8f1e3; --ink:#2b2420; --muted:#6d6257; --line:#d9ccb6;
+    --head:#5a1e24; --head-ink:#f3e4c8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1c1816; --paper:#2a2420; --ink:#f1e8d8; --muted:#b5a894; --line:#4a3f36;
+      --head:#3a1418; --head-ink:#f3e4c8;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1c1816; --paper:#2a2420; --ink:#f1e8d8; --muted:#b5a894; --line:#4a3f36;
+    --head:#3a1418; --head-ink:#f3e4c8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.45}
+
+  header{background:var(--head);color:var(--head-ink);padding:56px 16px 48px;text-align:center}
+  .frame{max-width:720px;margin:0 auto;border:1px solid rgba(243,228,200,.45);outline:1px solid rgba(243,228,200,.25);outline-offset:6px;padding:36px 20px}
+  .kicker{font-size:12px;letter-spacing:.35em;text-transform:uppercase;opacity:.8}
+  h1{font-family:Lora,serif;font-weight:700;font-size:clamp(40px,8vw,72px);line-height:1;margin:18px 0 14px}
+  header p{max-width:520px;margin:0 auto;opacity:.85}
+
+  main{max-width:1200px;margin:0 auto;padding:40px 16px 64px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px}
+
+  .card{--c:#8b1e2d;background:var(--c);padding:10px;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.12);display:flex}
+  .inner{background:var(--paper);background-image:repeating-linear-gradient(135deg,transparent 0 14px,rgba(120,90,50,.04) 14px 15px);
+    border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:3px;padding:16px 16px 14px;display:flex;flex-direction:column;width:100%}
+  .top{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--c)}
+  :root[data-theme="dark"] .top, :root[data-theme="dark"] .scan b{filter:brightness(1.6)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .top,:root:not([data-theme="light"]) .scan b{filter:brightness(1.6)}}
+  h2{font-family:Lora,serif;font-size:24px;line-height:1.15;margin:8px 0 12px;min-height:2.3em}
+  .photo{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/3;background:#ccc}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),transparent 55%)}
+  .year{position:absolute;left:12px;bottom:6px;z-index:1;color:#fff;font-family:Lora,serif;font-weight:700;font-size:34px;line-height:1.1}
+  .tag{position:absolute;right:10px;bottom:12px;z-index:1;color:#fff;font-size:12px;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:20px}
+  dl{margin:12px 0 6px;font-size:14px}
+  dl div{margin:2px 0}
+  dt{display:inline;font-weight:700}
+  dd{display:inline;margin:0;font-family:Lora,serif}
+  .desc{font-family:Lora,serif;font-size:15px;margin:6px 0 14px;flex:1}
+  .qrrow{display:flex;gap:14px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+  .qr{width:96px;height:96px;flex:none;background:#fff;padding:5px;border-radius:4px;display:block}
+  .qr svg{width:100%;height:100%;display:block}
+  .scan{font-size:13px;color:var(--muted)}
+  .scan b{display:block;color:var(--c);font-size:14px}
+  .scan a{color:inherit}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
+
+  @media print{
+    header{padding:20px}
+    main{padding:10px}
+    .card{break-inside:avoid;box-shadow:none}
+    footer{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="frame">
+    <div class="kicker">Картотека зданий Алматы</div>
+    <h1>Город помнит</h1>
+    <p>Девять зданий — девять историй. Отсканируйте QR-код на карточке, чтобы открыть полную историю здания.</p>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Фото на карточках взяты из обложек PDF-историй, авторы указаны в самих файлах.</footer>
+
+<script>
+// Публичный адрес сайта: QR-коды всегда ведут сюда, даже если страница открыта локально.
+const SITE_URL = "https://azattoltai.github.io/gorod-pomnit/";
+
+const B = [
+  {t:"Вознесенский собор", y:"1904–1907", type:"Собор", c:"#1f6f5c",
+   a:"К. Борисоглебский, А. Зенков", addr:"парк 28 панфиловцев",
+   d:"Одна из самых высоких деревянных церквей мира — около 54 м, из тянь-шаньской ели. Выстоял в землетрясение 1911 года.",
+   f:"01-voznesenskiy-sobor"},
+  {t:"Дом офицерского собрания", y:"1908", type:"Музей", c:"#8a5a2b",
+   a:"Андрей Зенков", addr:"ул. Зенкова, 24а",
+   d:"Деревянный терем с шатровой башней — ровесник собора. Сегодня здесь Музей народных музыкальных инструментов им. Ыхласа.",
+   f:"02-dom-oficerskogo-sobraniya"},
+  {t:"Театр оперы и балета им. Абая", y:"1941", type:"Театр", c:"#9c2a3a",
+   a:"Круглов, Простаков, Басенов", addr:"ул. Кабанбай батыра, 110",
+   d:"Ампир с казахским орнаментом. Первый спектакль в новом здании сыграли 7 ноября 1941 года — в первую военную осень.",
+   f:"03-teatr-abaya"},
+  {t:"Гостиница «Казахстан»", y:"1977", type:"Гостиница", c:"#b8861b",
+   a:"Ю. Ратушный и коллеги", addr:"пр. Достык, 52",
+   d:"26 этажей и 102 метра с золотой короной. До 2008 года — самое высокое здание Алматы, построенное в зоне 9 баллов.",
+   f:"04-gostinica-kazakhstan"},
+  {t:"Дом правительства (КБТУ)", y:"1957", type:"Университет", c:"#2d4f7c",
+   a:"Борис Рубаненко", addr:"ул. Толе би, 59",
+   d:"Бывший Верховный Совет КазССР с восьмиколонным портиком. С 2001 года здесь учатся студенты КБТУ.",
+   f:"05-dom-pravitelstva-kbtu"},
+  {t:"Дворец Республики", y:"1970", type:"Концертный зал", c:"#3d6b8f",
+   a:"Алле, Ким, Ратушный, Рипинский", addr:"пр. Достык, 56",
+   d:"Дворец с «парящей» крышей построили всего за три года к юбилею Ленина. Авторы получили Госпремию СССР.",
+   f:"06-dvorec-respubliki"},
+  {t:"Дом Мухтара Ауэзова", y:"1951", type:"Дом-музей", c:"#5b6b2f",
+   a:"Георгий Герасимов", addr:"ул. Тулебаева, 185",
+   d:"Здесь писатель прожил последние десять лет и завершил эпопею «Путь Абая». С 1963 года — дом-музей.",
+   f:"07-dom-auezova"},
+  {t:"Здание акимата Алматы", y:"1980", type:"Администрация", c:"#6b4a7a",
+   a:"К. Монтахаев, М. Павлов, В. Ким", addr:"пл. Республики, 4",
+   d:"Здание в форме буквы «Ш» из мангышлакского известняка. Строили для ЦК Компартии, с 1994 года — городской акимат.",
+   f:"08-zdanie-akimata"},
+  {t:"Дом тканей «Кызыл-Тан»", y:"1912", type:"Магазин", c:"#8b1e2d",
+   a:"А. Зенков (также упоминается П. Гурдэ)", addr:"ул. Жибек жолы, 63",
+   d:"Купеческий терем с резными узорами и чешуйчатым куполом. Почти всё время со дня постройки здесь торгуют тканями.",
+   f:"09-kyzyl-tan"},
+];
+
+const esc = s => s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const base = SITE_URL || location.href;
+const n = String(B.length).padStart(2,"0");
+
+document.getElementById("grid").innerHTML = B.map((b,i) => {
+  const page = new URL("zdanie/" + b.f + ".html", base).href;
+  const pdf = "zdanie/" + b.f + ".html";
+  let svg = "";
+  try { const q = qrcode(0,"M"); q.addData(page); q.make(); svg = q.createSvgTag({cellSize:4, margin:0, scalable:true}); } catch(e) {}
+  return `<article class="card" style="--c:${b.c}">
+    <div class="inner">
+      <div class="top"><span>ГОРОД ПОМНИТ</span><span>№ ${String(i+1).padStart(2,"0")} / ${n}</span></div>
+      <h2>${esc(b.t)}</h2>
+      <div class="photo"><img src="img/${b.f}.jpg" alt="${esc(b.t)}" loading="lazy"><span class="year">${b.y}</span><span class="tag">${esc(b.type)}</span></div>
+      <dl><div><dt>Архитектор:</dt> <dd>${esc(b.a)}</dd></div><div><dt>Адрес:</dt> <dd>${esc(b.addr)}</dd></div></dl>
+      <p class="desc">${esc(b.d)}</p>
+      <div class="qrrow">
+        <a class="qr" href="${pdf}" aria-label="Открыть историю: ${esc(b.t)}">${svg}</a>
+        <div class="scan"><b>Отсканируйте</b>и прочитайте полную <a href="${pdf}">историю здания</a></div>
+      </div>
+    </div>
+  </article>`;
+}).join("");
+</script>
+</body>
+</html>
