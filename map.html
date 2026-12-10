@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта-прогулка — Город помнит</title>
+<meta name="description" content="Пеший маршрут по девяти историческим зданиям Алматы">
+<script>try{var t=localStorage.getItem("gp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="assets/controls.css">
+<script src="assets/app.js"></script>
+<script src="assets/route.js"></script>
+<style>
+  :root{--bg:#efe7d8;--paper:#f8f1e3;--ink:#2b2420;--muted:#6d6257;--line:#d9ccb6;--head:#5a1e24;color-scheme:light}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){--bg:#1c1816;--paper:#2a2420;--ink:#f1e8d8;--muted:#b5a894;--line:#4a3f36;--head:#3a1418;color-scheme:dark}
+  }
+  :root[data-theme="dark"]{--bg:#1c1816;--paper:#2a2420;--ink:#f1e8d8;--muted:#b5a894;--line:#4a3f36;--head:#3a1418;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+  .bar{position:sticky;top:0;z-index:1001;background:var(--head);display:flex;align-items:center;gap:10px;padding:8px 12px 8px 16px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+  .bar .back{color:#fff;text-decoration:none;font-size:20px;line-height:1;padding:4px 2px}
+  .bar h1{flex:1;min-width:0;margin:0;font-family:Lora,serif;font-size:18px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .layout{flex:1;display:grid;grid-template-columns:400px 1fr;min-height:0}
+  aside{overflow:auto;padding:20px 18px 28px;border-right:1px solid var(--line)}
+  #map{min-height:0;background:var(--paper)}
+  .lead{font-family:Lora,serif;font-size:16px;line-height:1.45;margin:0 0 8px}
+  .stats{font-weight:700;font-size:14px;margin:0 0 14px}
+  .gbtn{display:inline-flex;align-items:center;gap:6px;background:#1a73e8;color:#fff;text-decoration:none;font-weight:600;font-size:13px;padding:8px 14px;border-radius:20px;margin-bottom:18px}
+  ol{list-style:none;margin:0;padding:0}
+  li{position:relative;padding:0 0 18px 46px}
+  li::before{content:"";position:absolute;left:15px;top:30px;bottom:0;border-left:2px dashed var(--line)}
+  li:last-child::before{display:none}
+  .num{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .stop{display:flex;gap:12px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;color:inherit;font:inherit}
+  .stop:hover,.stop.active{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+  .stop img{width:64px;height:64px;object-fit:cover;border-radius:6px;flex:none}
+  .stop b{display:block;font-family:Lora,serif;font-size:15px;line-height:1.2}
+  .stop small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+  .leg{font-size:12px;color:var(--muted);margin:6px 0 0 2px}
+  .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .links a{font-size:12px;font-weight:600;text-decoration:none;color:#fff;padding:4px 10px;border-radius:14px}
+
+  /* маркеры и всплывающие окна */
+  .pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px Inter,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .leaflet-popup-content{margin:10px;width:220px!important;font-family:Inter,sans-serif}
+  .pop img{width:100%;height:120px;object-fit:cover;border-radius:6px;display:block}
+  .pop b{display:block;font-family:Lora,serif;font-size:15px;margin:8px 0 2px}
+  .pop small{color:#6d6257}
+  .leaflet-container a.pa{color:#fff}
+  /* тёмная тема: затемняем подложку карты */
+  :root[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}}
+
+  /* Телефон: карта сверху, список снизу */
+  @media (max-width:820px){
+    body{height:auto;display:block}
+    .layout{display:flex;flex-direction:column-reverse}
+    #map{height:58vh;height:58svh}
+    aside{border-right:0;padding:18px 14px 32px}
+  }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <a class="back" href="index.html" id="back">←</a>
+    <h1 id="title"></h1>
+    <div class="controls" id="controls"></div>
+  </header>
+  <div class="layout">
+    <aside>
+      <p class="lead" id="lead"></p>
+      <p class="stats" id="stats"></p>
+      <a class="gbtn" id="gmaps" target="_blank" rel="noopener"></a>
+      <ol id="list"></ol>
+    </aside>
+    <div id="map"></div>
+  </div>
+
+<script>
+const { UI, B, esc } = GP;
+const R = window.GP_ROUTE;
+const byF = Object.fromEntries(B.map(b => [b.f, b]));
+const stops = R.order.map(f => ({ b: byF[f], ll: R.points[f] }));
+
+// Карта
+const map = L.map("map", { scrollWheelZoom: true, zoomControl: true });
+const isDark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+};
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+const line = L.polyline(R.line, { color: "#5a1e24", weight: 4, opacity: .8, dashArray: "8 8" }).addTo(map);
+map.fitBounds(line.getBounds(), { padding: [24, 24] });
+
+const markers = stops.map((s, i) => L.marker(s.ll, {
+  icon: L.divIcon({ className: "", html: `<div class="pin" style="background:${s.b.c}">${i + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] }),
+  title: s.b.ru.t
+}).addTo(map));
+
+// Google Maps: пешеходный маршрут через все остановки
+const pt = ll => ll.join(",");
+const gUrl = "https://www.google.com/maps/dir/?api=1&travelmode=walking" +
+  "&origin=" + pt(stops[0].ll) + "&destination=" + pt(stops.at(-1).ll) +
+  "&waypoints=" + encodeURIComponent(stops.slice(1, -1).map(s => pt(s.ll)).join("|"));
+
+let active = -1;
+function focusStop(i, fly) {
+  active = i;
+  document.querySelectorAll(".stop").forEach((el, j) => el.classList.toggle("active", j === i));
+  if (fly) map.flyTo(stops[i].ll, 17, { duration: .6 });
+  markers[i].openPopup();
+}
+
+function render(lang) {
+  const u = UI[lang];
+  document.title = `${u.walk} — ${u.title}`;
+  document.getElementById("title").textContent = u.walk;
+  const back = document.getElementById("back");
+  back.title = u.all; back.setAttribute("aria-label", u.all);
+  document.getElementById("lead").textContent = u.walkLead;
+  const min = Math.round(R.distance / 1000 / 4.5 * 60 / 5) * 5;
+  document.getElementById("stats").textContent = u.walkStats((R.distance / 1000).toFixed(1).replace(".", lang === "en" ? "." : ","), u.hours(Math.floor(min / 60), min % 60));
+  const g = document.getElementById("gmaps"); g.href = gUrl; g.innerHTML = GP.PIN + " " + esc(u.gmaps);
+
+  document.getElementById("list").innerHTML = stops.map((s, i) => {
+    const t = s.b[lang];
+    const leg = i < stops.length - 1 ? u.next(R.legs[i]) : u.finish;
+    return `<li style="--c:${s.b.c}">
+      <span class="num" style="background:${s.b.c}">${i + 1}</span>
+      <button class="stop" type="button" data-i="${i}">
+        <img src="img/${s.b.f}.jpg" alt="" loading="lazy">
+        <span><b>${esc(t.t)}</b><small>${esc(t.addr)} · ${s.b.y}</small>
+          <span class="links"><a href="zdanie/${s.b.f}.html" style="background:${s.b.c}">${esc(u.story)}</a><a href="${GP.mapUrl(s.b)}" target="_blank" rel="noopener" style="background:#1aa34a">2GIS</a></span>
+        </span>
+      </button>
+      <div class="leg">${esc(leg)}</div>
+    </li>`;
+  }).join("");
+  document.querySelectorAll(".stop").forEach(el => el.addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    focusStop(+el.dataset.i, true);
+    if (matchMedia("(max-width:820px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+
+  markers.forEach((m, i) => {
+    const s = stops[i], t = s.b[lang];
+    m.options.title = t.t;
+    m.bindPopup(`<div class="pop"><img src="img/${s.b.f}.jpg" alt=""><b>${i + 1}. ${esc(t.t)}</b><small>${esc(t.addr)}</small>
+      <div class="links"><a class="pa" href="zdanie/${s.b.f}.html" style="background:${s.b.c}">${esc(u.story)}</a><a class="pa" href="${GP.mapUrl(s.b)}" target="_blank" rel="noopener" style="background:#1aa34a">2GIS</a></div></div>`);
+    m.off("click").on("click", () => focusStop(i, false));
+  });
+  if (active >= 0) focusStop(active, false);
+}
+
+GP.mountControls(document.getElementById("controls"));
+GP.onChange(render);
+</script>
+</body>
+</html>
